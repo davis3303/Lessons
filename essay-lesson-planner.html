@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>In-Class Essay Lesson Planner</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: #f5f5f0;
+    color: #1a1a18;
+    padding: 20px;
+    line-height: 1.5;
+  }
+
+  h1 {
+    font-size: 20px;
+    font-weight: 600;
+    margin-bottom: 4px;
+    color: #1a1a18;
+  }
+  .subtitle {
+    font-size: 13px;
+    color: #6b6b66;
+    margin-bottom: 20px;
+  }
+
+  /* Timeline bar */
+  .timeline {
+    display: flex;
+    height: 8px;
+    border-radius: 4px;
+    overflow: hidden;
+    gap: 2px;
+    margin-bottom: 20px;
+  }
+  .tl-seg { height: 100%; border-radius: 2px; }
+
+  /* Phase cards */
+  .phase-card {
+    background: #fff;
+    border: 1px solid #e0dfd8;
+    border-radius: 12px;
+    margin-bottom: 10px;
+    overflow: hidden;
+  }
+  .phase-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 16px;
+    cursor: pointer;
+    user-select: none;
+    transition: background 0.15s;
+  }
+  .phase-header:hover { background: #f9f9f6; }
+  .phase-pill {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 3px 10px;
+    border-radius: 99px;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .phase-title { font-size: 14px; font-weight: 600; flex: 1; }
+  .phase-time { font-size: 12px; color: #6b6b66; white-space: nowrap; }
+  .chevron {
+    font-size: 11px;
+    color: #aaa;
+    transition: transform 0.2s;
+    display: inline-block;
+  }
+  .chevron.open { transform: rotate(90deg); }
+
+  .phase-body { display: none; padding: 0 16px 16px; border-top: 1px solid #f0efe8; }
+  .phase-body.open { display: block; }
+
+  .section-label {
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: #aaa;
+    margin: 14px 0 6px;
+  }
+  .step-row {
+    font-size: 13px;
+    color: #555;
+    line-height: 1.6;
+    padding: 4px 0 4px 12px;
+    border-left: 2px solid #e8e7e0;
+    margin-bottom: 5px;
+  }
+
+  /* Engage box */
+  .engage-box {
+    background: #eef6ff;
+    border-radius: 8px;
+    padding: 10px 12px;
+    margin-top: 10px;
+  }
+  .engage-box .box-title { font-size: 13px; color: #1a5fa8; font-weight: 600; margin-bottom: 3px; }
+  .engage-box .box-body { font-size: 12px; color: #2a6fba; }
+
+  /* Assess box */
+  .assess-box {
+    background: #fff8e8;
+    border-radius: 8px;
+    padding: 10px 12px;
+    margin-top: 8px;
+  }
+  .assess-box .box-title { font-size: 13px; color: #92600a; font-weight: 600; margin-bottom: 3px; }
+  .assess-box .box-body { font-size: 12px; color: #a06b12; }
+
+  /* Checklists */
+  .check-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 7px 0;
+    border-bottom: 1px solid #f0efe8;
+    font-size: 13px;
+    color: #333;
+    cursor: pointer;
+  }
+  .check-row:last-child { border-bottom: none; }
+  .check-row input[type=checkbox] { margin-top: 2px; accent-color: #2a9d6e; width: 15px; height: 15px; flex-shrink: 0; cursor: pointer; }
+  .check-row.checked { color: #aaa; text-decoration: line-through; }
+
+  /* Signal buttons */
+  .signal-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 6px; }
+  .signal-btn {
+    font-size: 12px;
+    padding: 5px 12px;
+    border-radius: 99px;
+    border: 1px solid #ddd;
+    background: #fff;
+    color: #555;
+    cursor: pointer;
+    transition: all 0.15s;
+    font-family: inherit;
+  }
+  .signal-btn:hover { background: #f5f5f0; }
+  .signal-btn.active-green { background: #e1f5ee; border-color: #1d9e75; color: #085041; }
+  .signal-btn.active-amber { background: #fff3d4; border-color: #ba7517; color: #633806; }
+  .signal-btn.active-red   { background: #fdecea; border-color: #c0392b; color: #7d1a14; }
+
+  /* Counter */
+  .count-row { display: flex; align-items: center; gap: 10px; margin-top: 8px; }
+  .count-btn {
+    width: 30px; height: 30px;
+    border-radius: 50%;
+    border: 1px solid #ddd;
+    background: #fff;
+    color: #333;
+    font-size: 18px;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    font-family: inherit;
+    transition: background 0.1s;
+  }
+  .count-btn:hover { background: #f5f5f0; }
+  .count-val { font-size: 22px; font-weight: 600; min-width: 34px; text-align: center; color: #1a1a18; }
+  .count-label { font-size: 12px; color: #6b6b66; }
+
+  /* Progress tracker */
+  .tracker-section {
+    background: #fff;
+    border: 1px solid #e0dfd8;
+    border-radius: 12px;
+    padding: 16px;
+    margin-top: 10px;
+  }
+  .tracker-title { font-size: 14px; font-weight: 600; margin-bottom: 12px; }
+  .tracker-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+  .tracker-cell {
+    background: #f5f5f0;
+    border: 1px solid #e0dfd8;
+    border-radius: 8px;
+    padding: 10px 6px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .tracker-cell:hover { border-color: #bbb; }
+  .tracker-cell.done { background: #e1f5ee; border-color: #1d9e75; }
+  .tc-label { font-size: 11px; color: #888; margin-bottom: 4px; }
+  .tracker-cell.done .tc-label { color: #0f6e56; }
+  .tc-num { font-size: 20px; font-weight: 600; color: #1a1a18; }
+  .tracker-cell.done .tc-num { color: #0f6e56; }
+  .tc-sub { font-size: 10px; color: #bbb; margin-top: 2px; }
+  .tracker-cell.done .tc-sub { color: #1d9e75; }
+
+  .progress-wrap {
+    height: 6px;
+    background: #eee;
+    border-radius: 3px;
+    overflow: hidden;
+    margin-bottom: 6px;
+  }
+  .progress-fill {
+    height: 100%;
+    background: #1d9e75;
+    border-radius: 3px;
+    transition: width 0.35s ease;
+    width: 0%;
+  }
+  .progress-label { font-size: 12px; color: #888; }
+
+  /* Notes area */
+  .notes-area {
+    width: 100%;
+    min-height: 70px;
+    border: 1px solid #e0dfd8;
+    border-radius: 8px;
+    padding: 8px 10px;
+    font-size: 13px;
+    font-family: inherit;
+    color: #333;
+    background: #fafaf8;
+    resize: vertical;
+    margin-top: 8px;
+  }
+  .notes-area:focus { outline: none; border-color: #aaa; }
+
+  @media (max-width: 500px) {
+    body { padding: 12px; }
+    .tracker-grid { grid-template-columns: repeat(3, 1fr); }
+    .tc-num { font-size: 16px; }
+  }
+</style>
+</head>
+<body>
+
+<h1>In-Class Essay Drafting — 60 min</h1>
+<p class="subtitle">Pedagogical lesson planner with engagement moves and formative checks</p>
+
+<div class="timeline">
+  <div class="tl-seg" style="flex:10;background:#1D9E75;"></div>
+  <div class="tl-seg" style="flex:10;background:#534AB7;"></div>
+  <div class="tl-seg" style="flex:25;background:#185FA5;"></div>
+  <div class="tl-seg" style="flex:8; background:#BA7517;"></div>
+  <div class="tl-seg" style="flex:7; background:#993C1D;"></div>
+</div>
+
+<div id="phases-container"></div>
+
+<div class="tracker-section">
+  <div class="tracker-title">Class progress tracker</div>
+  <div class="tracker-grid" id="tracker-grid"></div>
+  <div class="progress-wrap"><div class="progress-fill" id="prog-fill"></div></div>
+  <div class="progress-label" id="prog-label">Click a phase above to mark it complete</div>
+</div>
+
+<script>
+const phases = [
+  {
+    id: 0,
+    title: 'Phase 1 — Activate & orient',
+    time: '0–10 min',
+    pillBg: '#E1F5EE', pillColor: '#085041',
+    steps: [
+      'Display the prompt on the board — give students 30 seconds to read silently.',
+      'Pose a verbal hook: "Turn and tell your neighbour one thing you already know about this topic."',
+      '5-minute ungraded free-write: no structure, no crossing out, just ideas.',
+      'Cold-call 2–3 students to share one word or phrase from their free-write.'
+    ],
+    engage: { title: 'Engagement move', body: 'Thumb signal — students show thumbs up (I have an idea), sideways (unsure), or down (lost). Scan the room before moving on.' },
+    assess: { title: 'Micro-check', body: 'Ask: "Who can give me a one-sentence position on this topic?" — 2 volunteers. You\'re checking whether students can form a stance before writing.' },
+    checks: ['Hook posed to class', 'Free-write completed', '2–3 students shared ideas', 'Thumb signal scanned'],
+    extra: null
+  },
+  {
+    id: 1,
+    title: 'Phase 2 — Thesis & outline',
+    time: '10–20 min',
+    pillBg: '#EEEDFE', pillColor: '#3C3489',
+    steps: [
+      'Students write one thesis sentence at the top of the page and circle it.',
+      'Below the thesis, bullet exactly 3 supporting claims — no more.',
+      'Pair-share: each student reads their thesis aloud. Partner gives a thumbs up or suggests one stronger word.'
+    ],
+    engage: { title: 'Engagement move', body: 'Whip-round — rapid-fire: each student reads only their thesis sentence. Teacher listens for vague verbs ("is", "has") and flags them aloud.' },
+    assess: { title: 'Micro-check', body: 'Fist-to-five: "Hold up fingers for how confident you feel about your thesis." 0–2 = pull that student aside during Phase 3.' },
+    checks: ['Thesis written & circled', '3 claims bulleted', 'Pair-share done', 'Fist-to-five recorded'],
+    extra: 'fist'
+  },
+  {
+    id: 2,
+    title: 'Phase 3 — Drafting sprint',
+    time: '20–45 min',
+    pillBg: '#E6F1FB', pillColor: '#0C447C',
+    steps: [
+      'Silent writing begins. Post a visible countdown timer.',
+      'Teacher circulates — 60-second micro-conferences only. Ask: "What\'s your next sentence?"',
+      'At minute 30, give a mid-sprint prompt: "If stuck on a body paragraph, skip it and write the conclusion first."',
+      'Optional: quiet background music signals that talking is off.'
+    ],
+    engage: { title: 'Engagement move', body: 'Status cards — each student has a red/green card on the desk. Green = writing fine, red = stuck. Teacher prioritises red cards during circulation.' },
+    assess: { title: 'Micro-check (min 35)', body: 'Pause 60 seconds: "Hold up your paper — show me how full your page is." Visual sweep tells you instantly who is behind. No shame, just data.' },
+    checks: ['Timer visible & running', 'Circulating every 5 min', 'Mid-sprint prompt given at min 30', 'Page-fill check at min 35'],
+    extra: 'counter'
+  },
+  {
+    id: 3,
+    title: 'Phase 4 — Self-revision pass',
+    time: '45–53 min',
+    pillBg: '#FAEEDA', pillColor: '#633806',
+    steps: [
+      'Students whisper-read their draft from start to finish.',
+      'Task: underline every sentence that begins with "I" or a vague pronoun — rewrite one.',
+      'Put a star next to the strongest sentence. Put a question mark next to the weakest.',
+      'Add one transition word or phrase between any two paragraphs.'
+    ],
+    engage: { title: 'Engagement move', body: 'Sentence auction — teacher asks: "Who has a sentence they\'re proud of?" Two volunteers read theirs aloud. Class votes silently with a pen tap on the desk.' },
+    assess: { title: 'Micro-check', body: 'Exit slip preview: students write one sentence — "The weakest part of my argument is ___." This tells you exactly what to address in feedback.' },
+    checks: ['Whisper-read underway', 'Underline task completed', 'Star + question mark marked', 'Transition added'],
+    extra: 'notes'
+  },
+  {
+    id: 4,
+    title: 'Phase 5 — Peer read & exit',
+    time: '53–60 min',
+    pillBg: '#FAECE7', pillColor: '#712B13',
+    steps: [
+      'Swap papers with a partner. Reader reads intro + conclusion only — 90 seconds.',
+      'Written feedback: one "glow" (what the argument does well) and one "grow" (one specific gap).',
+      'Return papers. Students write their revision task on a sticky note — their homework anchor.',
+      'Class closes: teacher asks 2 students what their revision task is. Collect sticky notes as exit tickets.'
+    ],
+    engage: { title: 'Engagement move', body: 'Sticky-note gallery: post one "grow" per student on the board under categories (evidence, transitions, clarity). Reveals class-wide patterns at a glance.' },
+    assess: { title: 'Formative data collected', body: 'Sticky-note exit tickets give you a ranked list of the most common weaknesses — use these to plan your next lesson\'s mini-lesson directly.' },
+    checks: ['Papers swapped', 'Glow & grow written', 'Sticky notes posted', 'Exit tickets collected'],
+    extra: 'notes'
+  }
+];
+
+const trackerLabels = ['Activate', 'Thesis', 'Draft', 'Revise', 'Peer'];
+const completed = [false, false, false, false, false];
+let redCount = 0;
+
+function buildPhases() {
+  const container = document.getElementById('phases-container');
+  phases.forEach(p => {
+    const card = document.createElement('div');
+    card.className = 'phase-card';
+
+    const header = document.createElement('div');
+    header.className = 'phase-header';
+    header.innerHTML = `
+      <span class="phase-pill" style="background:${p.pillBg};color:${p.pillColor}">${p.time}</span>
+      <span class="phase-title">${p.title}</span>
+      <span class="chevron" id="chev-${p.id}">&#9654;</span>
+    `;
+
+    const body = document.createElement('div');
+    body.className = 'phase-body';
+    body.id = 'body-' + p.id;
+
+    let html = '<div class="section-label">Steps</div>';
+    p.steps.forEach(s => { html += `<div class="step-row">${s}</div>`; });
+
+    html += `
+      <div class="engage-box">
+        <div class="box-title">${p.engage.title}</div>
+        <div class="box-body">${p.engage.body}</div>
+      </div>
+      <div class="assess-box">
+        <div class="box-title">${p.assess.title}</div>
+        <div class="box-body">${p.assess.body}</div>
+      </div>
+    `;
+
+    if (p.extra === 'fist') {
+      html += `
+        <div class="section-label">Fist-to-five snapshot</div>
+        <div style="font-size:12px;color:#888;margin-bottom:6px;">Select the most common response you saw:</div>
+        <div class="signal-row">
+          <button class="signal-btn" onclick="pickSignal(this,'active-green')">4–5 Confident</button>
+          <button class="signal-btn" onclick="pickSignal(this,'active-amber')">2–3 Unsure</button>
+          <button class="signal-btn" onclick="pickSignal(this,'active-red')">0–1 Lost</button>
+        </div>
+      `;
+    }
+
+    if (p.extra === 'counter') {
+      html += `
+        <div class="section-label">Live status tracking</div>
+        <div style="font-size:12px;color:#888;margin-bottom:6px;">How many students have red cards up right now?</div>
+        <div class="count-row">
+          <button class="count-btn" onclick="adj(-1)">&#8722;</button>
+          <span class="count-val" id="red-count">0</span>
+          <button class="count-btn" onclick="adj(1)">&#43;</button>
+          <span class="count-label">students stuck</span>
+        </div>
+      `;
+    }
+
+    if (p.extra === 'notes') {
+      html += `
+        <div class="section-label">Teacher notes</div>
+        <textarea class="notes-area" placeholder="Jot observations here (not saved on refresh)..."></textarea>
+      `;
+    }
+
+    html += '<div class="section-label">Teacher checklist</div>';
+    p.checks.forEach((item, idx) => {
+      html += `<label class="check-row" id="chk-${p.id}-${idx}"><input type="checkbox" onchange="toggleCheck(this,'chk-${p.id}-${idx}')"> ${item}</label>`;
+    });
+
+    body.innerHTML = html;
+    header.onclick = () => {
+      const open = body.classList.toggle('open');
+      document.getElementById('chev-' + p.id).classList.toggle('open', open);
+    };
+
+    card.appendChild(header);
+    card.appendChild(body);
+    container.appendChild(card);
+  });
+}
+
+function renderTracker() {
+  const grid = document.getElementById('tracker-grid');
+  grid.innerHTML = '';
+  completed.forEach((done, i) => {
+    const cell = document.createElement('div');
+    cell.className = 'tracker-cell' + (done ? ' done' : '');
+    cell.innerHTML = `<div class="tc-label">${trackerLabels[i]}</div><div class="tc-num">${done ? '&#10003;' : i + 1}</div><div class="tc-sub">${done ? 'done' : 'pending'}</div>`;
+    cell.onclick = () => { completed[i] = !completed[i]; renderTracker(); };
+    grid.appendChild(cell);
+  });
+  const n = completed.filter(Boolean).length;
+  document.getElementById('prog-fill').style.width = (n / 5 * 100) + '%';
+  document.getElementById('prog-label').textContent =
+    n === 0 ? 'Click a phase above to mark it complete' :
+    n === 5 ? 'All phases complete — great session!' :
+    `${n} of 5 phases complete`;
+}
+
+function toggleCheck(el, id) {
+  document.getElementById(id).classList.toggle('checked', el.checked);
+}
+
+function pickSignal(btn, cls) {
+  btn.closest('.signal-row').querySelectorAll('.signal-btn').forEach(b => b.className = 'signal-btn');
+  btn.classList.add(cls);
+}
+
+function adj(d) {
+  redCount = Math.max(0, redCount + d);
+  const el = document.getElementById('red-count');
+  if (el) el.textContent = redCount;
+}
+
+buildPhases();
+renderTracker();
+</script>
+</body>
+</html>
